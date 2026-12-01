@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>ZING ROOM LIVE | Zing Music Box</title>
+<style>
+:root{--ink:#111827;--muted:#64748b;--line:#e5e7eb;--bg:#f4f6fa;--green:#15803d;--red:#b91c1c;--amber:#a16207;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#111827;color:#fff;padding:22px max(18px,calc((100% - 1080px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:#111827;display:grid;place-items:center;font-size:25px;font-weight:900}.brand strong{display:block;letter-spacing:.08em}.brand small{color:#9ca3af}.live{font-size:12px;color:#86efac;border:1px solid #166534;padding:5px 9px;border-radius:20px}
+.hero{max-width:1080px;margin:24px auto 0}.hero h1{font-size:clamp(27px,5vw,42px);margin:0 0 5px}.hero p{margin:0;color:#cbd5e1}
+main{max-width:1080px;margin:22px auto;padding:0 16px 48px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab,button{border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer}.tab{background:#e2e8f0;color:#334155}.tab.active{background:#111827;color:#fff}button.primary{background:#111827;color:#fff}button.secondary{background:#e2e8f0;color:#1e293b}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #0f172a08}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{padding:14px;border-radius:13px;background:#f8fafc}.stat b{font-size:27px;display:block}.stat span{font-size:12px;color:var(--muted)}.room-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.room{border:1px solid var(--line);border-radius:13px;padding:13px 8px;text-align:center;background:#fff;min-height:82px}.room b{font-size:18px;display:block}.room span{font-size:12px;font-weight:700}.room.available{background:#f0fdf4;border-color:#bbf7d0}.room.busy{background:#fef2f2;border-color:#fecaca}.room.soon{background:#fffbeb;border-color:#fde68a}.room.cleaning,.room.maintenance{background:#f1f5f9;border-color:#cbd5e1}.status.available{color:var(--green)}.status.busy{color:var(--red)}.status.soon{color:var(--amber)}.status.cleaning,.status.maintenance{color:#475569}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.field{display:grid;gap:5px;margin:11px 0}.field label{font-size:13px;font-weight:650;color:#334155}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font:inherit;background:#fff}textarea{min-height:78px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}.notice{padding:12px;border-radius:11px;background:#eff6ff;color:#1e40af;font-size:13px}.hidden{display:none!important}.room-admin{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.room-edit{border:1px solid var(--line);border-radius:12px;padding:12px}.room-edit h3{margin:0 0 8px}.room-edit select{margin-bottom:7px}.room-edit input{margin-bottom:7px}.pill{border-radius:99px;padding:4px 9px;font-size:11px;background:#e2e8f0;color:#334155}.booking{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.booking h3{margin:0 0 5px;font-size:16px}.booking p{margin:4px 0;color:#475569;font-size:13px}.booking-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.small{font-size:12px}.danger{color:#b91c1c}.footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
+@media(min-width:700px){.room-grid{grid-template-columns:repeat(5,1fr)}.room-admin{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.room-grid{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">Z</div><div><strong>ZING MUSIC BOX</strong><small>PHAN THIẾT · ROOM LIVE</small></div></div><div class="live">● LIVE ROOM STATUS</div></div>
+<div class="hero"><h1>Find your room.</h1><p>Theo dõi phòng trống và gửi yêu cầu đặt phòng trực tuyến.</p></div></header>
+<main>
+<div class="tabs"><button class="tab active" id="customerTab">Khách hàng</button><button class="tab" id="staffTab">Nhân viên</button></div>
+<section id="customerView">
+<div class="panel">
+<div class="row between"><div><h2 style="margin:0">Tình trạng phòng</h2><div class="muted" id="updatedAt">Đang kết nối dữ liệu…</div></div><span class="pill" id="connection">Đang kết nối</span></div>
+<div class="stats">
+<div class="stat"><b id="availableCount">—</b><span>Phòng trống</span></div><div class="stat"><b id="soonCount">—</b><span>Sắp trống</span></div><div class="stat"><b id="busyCount">—</b><span>Đang hát</span></div><div class="stat"><b>20</b><span>Tổng phòng</span></div>
+</div>
+<div class="muted" style="margin-bottom:10px">Trạng thái: <span class="status available">● Trống</span> · <span class="status soon">● Sắp trống</span> · <span class="status busy">● Đang hát</span> · Đang vệ sinh / Bảo trì</div>
+<div class="room-grid" id="customerRooms"></div>
+</div>
+<div class="panel">
+<h2 style="margin:0 0 5px">Đặt phòng qua Zalo</h2><p class="muted">Trao đổi trực tiếp với nhân viên để được xác nhận phòng.</p>
+<button class="primary" id="zaloButton">Nhắn Zalo đặt phòng</button>
+</div>
+<div class="panel">
+<h2 style="margin:0 0 5px">Gửi yêu cầu đặt phòng</h2><p class="muted">Yêu cầu chỉ có hiệu lực sau khi nhân viên xác nhận.</p>
+<form id="bookingForm">
+<div class="formgrid">
+<div class="field"><label>Phòng mong muốn</label><select id="bookRoom" required></select></div>
+<div class="field"><label>Ngày đặt</label><input id="bookDate" type="date" required></div>
+<div class="field"><label>Giờ nhận phòng</label><input id="bookTime" type="time" required></div>
+<div class="field"><label>Số lượng khách</label><input id="bookPeople" type="number" min="1" max="50" value="4" required></div>
+<div class="field"><label>Họ và tên</label><input id="bookName" maxlength="80" required placeholder="Tên người đặt"></div>
+<div class="field"><label>Số điện thoại</label><input id="bookPhone" type="tel" maxlength="20" required placeholder="Số điện thoại"></div>
+</div>
+<div class="field"><label>Ghi chú (không bắt buộc)</label><textarea id="bookNote" maxlength="500" placeholder="Yêu cầu thêm…"></textarea></div>
+<button class="primary" type="submit">Gửi yêu cầu đặt phòng</button><p id="bookingMessage" class="muted" aria-live="polite"></p>
+</form></div>
+</section>
+<section id="staffView" class="hidden">
+<div class="panel" id="loginPanel"><h2 style="margin-top:0">Đăng nhập nhân viên</h2><p class="muted">Chỉ tài khoản được cấp quyền mới có thể thay đổi tình trạng phòng và xử lý booking.</p>
+<form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"></div><button class="primary">Đăng nhập</button><p id="loginMessage" class="muted"></p></form></div>
+<div id="adminPanel" class="hidden">
+<div class="panel"><div class="row between"><div><h2 style="margin:0">Bảng điều khiển</h2><p class="muted" id="staffIdentity"></p></div><button class="secondary" id="logoutButton">Đăng xuất</button></div><div class="notice">Sau khi đổi trạng thái, khách đang mở bảng phòng sẽ thấy dữ liệu được cập nhật trực tiếp.</div></div>
+<div class="panel"><h2 style="margin-top:0">Quản lý 20 phòng</h2><div class="room-admin" id="adminRooms"></div></div>
+<div class="panel"><div class="row between"><h2 style="margin:0">Yêu cầu đặt phòng</h2><button class="secondary" id="refreshBookings">Làm mới</button></div><div id="bookingList" class="muted">Đang tải…</div></div>
+</div>
+</section>
+<div class="footer">ZING MUSIC BOX · ROOM LIVE · Trạng thái hiển thị phụ thuộc cập nhật của nhân viên.</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, push, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// THAY 6 GIÁ TRỊ DƯỚI ĐÂY BẰNG THÔNG TIN FIREBASE PROJECT CỦA ZING.
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "YOUR_PROJECT",
+  appId: "YOUR_APP_ID"
+};
+// Thay bằng link cộng đồng Zalo của Zing.
+const ZALO_COMMUNITY_URL = "https://zalo.me/";
+const $ = id => document.getElementById(id);
+const statusLabels = {available:"Trống",busy:"Đang hát",soon:"Sắp trống",cleaning:"Đang vệ sinh",maintenance:"Bảo trì"};
+const statusClass = s => s || "maintenance";
+let app,db,auth,currentUser=null,rooms={},bookings={};
+
+function setConnection(ok,msg){$("connection").textContent=msg;$("connection").style.color=ok?"#15803d":"#b91c1c"}
+function renderRooms(){
+ const arr=Array.from({length:20},(_,i)=>{const id="P"+String(i+1).padStart(2,"0");return [id,rooms[id]||{status:"maintenance"}]});
+ $("customerRooms").innerHTML=arr.map(([id,r])=>`<div class="room ${statusClass(r.status)}"><b>${id}</b><span class="status ${statusClass(r.status)}">● ${statusLabels[r.status]||"Chưa cập nhật"}</span>${r.status==="soon"&&r.expectedFreeAt?`<div class="small muted">Dự kiến ${escapeHtml(r.expectedFreeAt)}</div>`:""}</div>`).join("");
+ $("availableCount").textContent=arr.filter(x=>x[1].status==="available").length;
+ $("soonCount").textContent=arr.filter(x=>x[1].status==="soon").length;
+ $("busyCount").textContent=arr.filter(x=>x[1].status==="busy").length;
+ $("updatedAt").textContent="Cập nhật gần nhất: "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ $("bookRoom").innerHTML=arr.map(([id,r])=>`<option value="${id}">${id} — ${statusLabels[r.status]||"Chưa cập nhật"}</option>`).join("");
+}
+function renderAdmin(){
+ $("adminRooms").innerHTML=Array.from({length:20},(_,i)=>{const id="P"+String(i+1).padStart(2,"0"),r=rooms[id]||{};
+ return `<div class="room-edit"><h3>${id} <span class="pill">${statusLabels[r.status]||"Chưa cập nhật"}</span></h3>
+ <label class="small">Trạng thái</label><select data-status="${id}">${Object.entries(statusLabels).map(([v,l])=>`<option value="${v}" ${r.status===v?"selected":""}>${l}</option>`).join("")}</select>
+ <label class="small">Dự kiến có phòng (nếu sắp trống)</label><input data-time="${id}" type="time" value="${escapeAttr(r.expectedFreeAt||"")}">
+ <label class="small">Ghi chú nội bộ</label><input data-note="${id}" maxlength="200" value="${escapeAttr(r.note||"")}" placeholder="Ví dụ: đang dọn phòng">
+ <button class="primary" data-save="${id}" style="width:100%">Lưu ${id}</button></div>`}).join("");
+ document.querySelectorAll("[data-save]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.save, status=document.querySelector(`[data-status="${id}"]`).value;
+   const expectedFreeAt=document.querySelector(`[data-time="${id}"]`).value;
+   const note=document.querySelector(`[data-note="${id}"]`).value.trim();
+   btn.disabled=true;btn.textContent="Đang lưu…";
+   try{await set(ref(db,"rooms/"+id),{status,expectedFreeAt:status==="soon"?expectedFreeAt:"",note,updatedAt:Date.now(),updatedBy:currentUser.email||currentUser.uid});
+     await push(ref(db,"activity_logs"),{room:id,status,at:Date.now(),by:currentUser.email||currentUser.uid});
+   }catch(e){alert("Không lưu được: "+e.message)}
+   btn.disabled=false;btn.textContent="Lưu "+id;
+ });
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function renderBookings(){
+ const list=Object.entries(bookings).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+ $("bookingList").innerHTML=list.length?list.map(([id,b])=>`<div class="booking"><h3>${escapeHtml(b.name)} · ${escapeHtml(b.room)}</h3><p>${escapeHtml(b.date)} lúc ${escapeHtml(b.time)} · ${escapeHtml(b.people)} khách</p><p>Điện thoại: ${escapeHtml(b.phone)}</p><p>Ghi chú: ${escapeHtml(b.note||"Không có")}</p><p>Trạng thái: <b>${escapeHtml(b.status||"pending")}</b></p><div class="booking-actions"><button class="primary" data-approve="${id}">Xác nhận</button><button class="secondary" data-reject="${id}">Từ chối</button></div></div>`).join(""):"Chưa có yêu cầu đặt phòng.";
+ document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>update(ref(db,"bookings/"+b.dataset.approve),{status:"confirmed",handledAt:Date.now(),handledBy:currentUser.email||currentUser.uid}));
+ document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>update(ref(db,"bookings/"+b.dataset.reject),{status:"rejected",handledAt:Date.now(),handledBy:currentUser.email||currentUser.uid}));
+}
+function showAdmin(on){$("loginPanel").classList.toggle("hidden",on);$("adminPanel").classList.toggle("hidden",!on);if(on){$("staffIdentity").textContent="Đăng nhập: "+(currentUser.email||"Nhân viên");renderAdmin();renderBookings()}}
+$("customerTab").onclick=()=>{$("customerTab").classList.add("active");$("staffTab").classList.remove("active");$("customerView").classList.remove("hidden");$("staffView").classList.add("hidden")};
+$("staffTab").onclick=()=>{$("staffTab").classList.add("active");$("customerTab").classList.remove("active");$("staffView").classList.remove("hidden");$("customerView").classList.add("hidden")};
+$("zaloButton").onclick=()=>window.open(ZALO_COMMUNITY_URL,"_blank","noopener");
+$("bookDate").min=new Date().toISOString().slice(0,10);
+$("bookingForm").onsubmit=async e=>{e.preventDefault();const msg=$("bookingMessage");msg.textContent="Đang gửi yêu cầu…";
+ try{await push(ref(db,"bookings"),{room:$("bookRoom").value,date:$("bookDate").value,time:$("bookTime").value,people:Number($("bookPeople").value),name:$("bookName").value.trim(),phone:$("bookPhone").value.trim(),note:$("bookNote").value.trim(),status:"pending",createdAt:Date.now()});msg.textContent="Đã gửi yêu cầu. Zing sẽ liên hệ xác nhận với bạn.";e.target.reset();$("bookDate").min=new Date().toISOString().slice(0,10)}
+ catch(err){msg.textContent="Chưa gửi được. Vui lòng liên hệ Zing qua Zalo. ("+err.message+")"}
+};
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMessage").textContent="Đang đăng nhập…";try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);$("loginMessage").textContent=""}catch(err){$("loginMessage").textContent="Đăng nhập thất bại. Kiểm tra email/mật khẩu và quyền truy cập."}};
+$("logoutButton").onclick=()=>signOut(auth);$("refreshBookings").onclick=()=>renderBookings();
+
+if(firebaseConfig.apiKey==="YOUR_API_KEY"){
+ setConnection(false,"Chưa cấu hình Firebase");
+ $("updatedAt").textContent="Website mẫu đã sẵn sàng; cần cấu hình Firebase để chạy dữ liệu thật.";
+ $("customerRooms").innerHTML=Array.from({length:20},(_,i)=>`<div class="room maintenance"><b>P${String(i+1).padStart(2,"0")}</b><span>Chưa kết nối</span></div>`).join("");
+ $("bookRoom").innerHTML=Array.from({length:20},(_,i)=>`<option>P${String(i+1).padStart(2,"0")}</option>`).join("");
+ $("bookingForm").onsubmit=e=>{e.preventDefault();$("bookingMessage").textContent="Đây là bản demo. Cần kết nối Firebase trước khi nhận yêu cầu đặt phòng."};
+ $("loginForm").onsubmit=e=>{e.preventDefault();$("loginMessage").textContent="Cần cấu hình Firebase Authentication trước khi đăng nhập."};
+}else{
+ app=initializeApp(firebaseConfig);db=getDatabase(app);auth=getAuth(app);
+ onValue(ref(db,"rooms"),snap=>{rooms=snap.val()||{};renderRooms();if(currentUser)renderAdmin();setConnection(true,"Đang đồng bộ")},err=>setConnection(false,"Mất kết nối"));
+ onValue(query(ref(db,"bookings"),orderByChild("createdAt"),limitToLast(100)),snap=>{bookings=snap.val()||{};if(currentUser)renderBookings()});
+ onAuthStateChanged(auth,user=>{currentUser=user;showAdmin(!!user)});
+}
+</script>
+</body></html>
